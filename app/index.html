@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>典籍英译语料与翻译平台 · Classical Chinese Translation Console</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="seal">傳<br>習</div>
+      <div class="brand-text">
+        <h1>典籍英译平台</h1>
+        <p>Translation &amp; Corpus Console</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="translate"><span class="ico">译</span><span>翻译工作台</span></button>
+      <button class="nav-item" data-view="versions"><span class="ico">本</span><span>译本管理</span><span class="badge" id="badge-trans">6</span></button>
+      <button class="nav-item" data-view="corpus"><span class="ico">文</span><span>语料库</span><span class="badge" id="badge-corpus">342</span></button>
+      <button class="nav-item" data-view="terms"><span class="ico">术</span><span>语境术语库</span><span class="badge" id="badge-terms">—</span></button>
+      <button class="nav-item" data-view="parallel"><span class="ico">照</span><span>多译本对照</span></button>
+      <button class="nav-item" data-view="mywork"><span class="ico">稿</span><span>我的译文</span><span class="badge" id="badge-mywork">0</span></button>
+      <button class="nav-item" data-view="english"><span class="ico">提</span><span>IMA 提取语料</span><span class="badge" id="badge-eng">—</span></button>
+      <button class="nav-item" data-view="sources"><span class="ico">源</span><span>文献溯源</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="stat-line"><span>中文语料</span><b id="stat-sections">—</b></div>
+      <div class="stat-line"><span>英译本数</span><b id="stat-trans">—</b></div>
+      <div class="stat-line"><span>语境术语</span><b id="stat-terms">—</b></div>
+      <div class="stat-line"><span>IMA 提取</span><b id="stat-bilingual">—</b></div>
+      <div class="sidebar-note">来源：IMA知识库「研究生期间论文」<br>／典籍翻译文件夹</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Translation Workbench -->
+    <section class="view active" id="view-translate">
+      <header class="view-head">
+        <div>
+          <h2>翻译工作台</h2>
+          <p class="sub">选择译本、召回多译文、在已有译文上优化整合——所有译法均可溯源至你的知识库</p>
+        </div>
+        <div class="head-tags">
+          <span class="tag tag-green">多译本</span>
+          <span class="tag tag-blue">语境适配</span>
+          <span class="tag tag-amber">可编辑整合</span>
+        </div>
+      </header>
+
+      <div class="workbench">
+        <div class="panel input-panel">
+          <div class="panel-head">
+            <h3>输入原文</h3>
+            <div class="panel-actions">
+              <button class="mini-btn" id="btn-sample">示例</button>
+              <button class="mini-btn" id="btn-clear">清空</button>
+            </div>
+          </div>
+          <textarea id="input-text" placeholder="粘贴或输入《传习录》中文原文，例如：&#10;&#10;知是心之本体。心自然会知。见父自然知孝，见兄自然知弟，见孺子入井，自然知恻隐。此便是良知。"></textarea>
+
+          <div class="opt-block">
+            <div class="opt-title">译本偏好（可多选，用于召回与对照）</div>
+            <div class="trans-select" id="trans-select"></div>
+          </div>
+
+          <div class="opt-block">
+            <div class="opt-title">使用场景（影响术语译法建议）</div>
+            <div class="scenario-select" id="scenario-select">
+              <button class="scenario-btn active" data-scenario="academic">学术研究</button>
+              <button class="scenario-btn" data-scenario="general">通识教学</button>
+              <button class="scenario-btn" data-scenario="gongfu">工夫论分析</button>
+              <button class="scenario-btn" data-scenario="compare">比较哲学</button>
+              <button class="scenario-btn" data-scenario="modern">现代伦理</button>
+            </div>
+          </div>
+
+          <div class="input-meta">
+            <span id="char-count">0 字</span>
+            <label class="toggle"><input type="checkbox" id="opt-term" checked><span>术语一致化</span></label>
+            <label class="toggle"><input type="checkbox" id="opt-corpus" checked><span>语料召回</span></label>
+            <label class="toggle"><input type="checkbox" id="opt-fragment" checked><span>只显示对应英文</span></label>
+          </div>
+          <button class="primary-btn" id="btn-translate"><span class="btn-ico">译</span> 召回译文并生成参考</button>
+          <div class="hint">平台优先展示知识库中已核见的多译本译文；对照卡片默认只显示与你的中文对应的英文片段，可点「查看全文」展开。你可以在下方直接编辑、整合、保存为自己的译文。</div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-head">
+            <h3>译文工作区 <span class="edit-hint">（可直接编辑）</span></h3>
+            <div class="panel-actions">
+              <button class="mini-btn" id="btn-copy">复制</button>
+              <button class="mini-btn" id="btn-save">保存到我的译文</button>
+            </div>
+          </div>
+          <div id="output-area" class="output-area">
+            <div class="empty-state">
+              <div class="empty-seal">譯</div>
+              <p>译文将在此显示</p>
+              <span>输入原文并点击「召回译文并生成参考」</span>
+            </div>
+          </div>
+          <div id="term-hits" class="term-hits"></div>
+        </div>
+      </div>
+
+      <div class="recall-section" id="recall-section" style="display:none">
+        <div class="section-title"><span class="bar"></span><h3>多译本译文对照（点击"采用"送入右侧工作区）</h3><span class="section-desc">每项均标注译本与来源</span></div>
+        <div id="recall-list" class="recall-list"></div>
+      </div>
+    </section>
+
+    <!-- Versions -->
+    <section class="view" id="view-versions">
+      <header class="view-head">
+        <div><h2>译本管理</h2><p class="sub">你的知识库中收录的全部典籍英译本与术语体系，翻译时可选择使用</p></div>
+      </header>
+      <div class="version-grid" id="version-grid"></div>
+      <div class="section-title" style="margin-top:32px"><span class="bar"></span><h3>其他典籍译本（语料参考）</h3></div>
+      <div class="other-classics" id="other-classics"></div>
+    </section>
+
+    <!-- Corpus browser -->
+    <section class="view" id="view-corpus">
+      <header class="view-head">
+        <div><h2>语料库</h2><p class="sub">《传习录》全文语料 + Israel 2026 双语对齐语料，可直接检索调用</p></div>
+      </header>
+      <div class="tabs">
+        <button class="tab active" data-tab="zhcorpus">中文语料（342）</button>
+        <button class="tab" data-tab="bilingual">双语对齐（<span id="tab-bi-count">—</span>）</button>
+      </div>
+      <div id="tab-zhcorpus" class="tab-pane active">
+        <div class="toolbar">
+          <input type="text" id="corpus-search" class="search-box" placeholder="搜索原文关键词，如：良知、知行、格物…">
+          <select id="corpus-volume" class="select-box"><option value="">全部卷</option><option value="卷上">卷上</option><option value="卷中">卷中</option><option value="卷下">卷下</option></select>
+          <select id="corpus-chapter" class="select-box"><option value="">全部篇章</option></select>
+          <span class="result-count" id="corpus-count"></span>
+        </div>
+        <div id="corpus-list" class="corpus-list"></div>
+      </div>
+      <div id="tab-bilingual" class="tab-pane">
+        <div class="toolbar">
+          <input type="text" id="bi-search" class="search-box" placeholder="搜索中文或英文，如 conscience / 良知…">
+          <span class="result-count" id="bi-count"></span>
+        </div>
+        <div id="bi-list" class="bi-list"></div>
+      </div>
+    </section>
+
+    <!-- Scenario Terminology -->
+    <section class="view" id="view-terms">
+      <header class="view-head">
+        <div><h2>语境术语库</h2><p class="sub">同一术语在多译本中的差异、理论取向、适用场景与风险，含语义场与翻译原则</p></div>
+      </header>
+      <div class="toolbar">
+        <input type="text" id="term-search" class="search-box" placeholder="搜索术语，如：良知、知行合一、心即理…">
+        <span class="result-count" id="term-count"></span>
+      </div>
+      <div id="term-list" class="term-list"></div>
+    </section>
+
+    <!-- Multi-translation parallel -->
+    <section class="view" id="view-parallel">
+      <header class="view-head">
+        <div><h2>多译本对照</h2><p class="sub">核见的双语例证，并列展示亨克、陈荣捷、秦家懿、杜维明、Israel 与自建优化译文</p></div>
+      </header>
+      <div class="toolbar">
+        <input type="text" id="parallel-align" class="search-box" placeholder="粘贴你的中文，各译本只显示与之对应的英文片段（留空则显示全例）">
+        <span class="result-count" id="parallel-count"></span>
+      </div>
+      <div id="parallel-list" class="parallel-list"></div>
+    </section>
+
+    <!-- My translations -->
+    <section class="view" id="view-mywork">
+      <header class="view-head">
+        <div><h2>我的译文</h2><p class="sub">你保存的优化、修改与整合译文（存储于本机浏览器）</p></div>
+        <button class="mini-btn" id="btn-export-json">导出全部（JSON）</button>
+      </header>
+      <div id="mywork-list" class="mywork-list"></div>
+    </section>
+
+    <!-- Directly extracted IMA translation corpus -->
+    <section class="view" id="view-english">
+      <header class="view-head">
+        <div><h2>IMA 提取语料</h2><p class="sub">从 IMA 知识库译本原文直接提取的英译正文，已嵌入平台；可离线检索、召回并送入翻译工作区</p></div>
+        <div class="head-tags"><span class="tag tag-green">正文已提取</span><span class="tag tag-blue">无需跳转</span></div>
+      </header>
+      <div class="toolbar">
+        <input type="text" id="eng-search" class="search-box" placeholder="搜索英译正文或中文原文，如 conscience、innate knowledge、良知…">
+        <select id="eng-trans" class="select-box">
+          <option value="">全部译本</option>
+          <option value="chan">陈荣捷 1963</option>
+          <option value="henke">亨克 1916</option>
+          <option value="ching">秦家懿 1972</option>
+          <option value="tu">杜维明 1976</option>
+          <option value="israel">Israel 2026</option>
+          <option value="user">自建优化</option>
+        </select>
+        <span class="result-count" id="eng-count"></span>
+      </div>
+      <div id="eng-list" class="eng-list"></div>
+    </section>
+
+    <!-- Sources -->
+    <section class="view" id="view-sources">
+      <header class="view-head">
+        <div><h2>文献溯源</h2><p class="sub">平台全部语料、术语与译文的依据来源，均可回溯至 IMA 知识库文件</p></div>
+      </header>
+      <div id="source-list" class="source-list"></div>
+      <div class="method-note">
+        <h3>编制说明</h3>
+        <p>本平台语料与术语以 IMA 知识库「研究生期间论文／典籍翻译」文件夹内的文献为据，共登记 52 份原文。其中 Chan 1963 影印本已逐页 OCR，Israel 2026 全译本已提取 428 组双语对齐语料与正文段落，合计 1,585 条英译正文已直接嵌入平台，可离线检索与调用，不依赖分享链接或跳转。其余文献保留核见译例、术语依据与来源 ID；凡在底本中检索不到出处的内容一律不写入。术语场景适配依据「关键词对比.docx」与「两英译本对比分析报告.docx」，依语境选择译法，但核心语义场不可偏离。</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
